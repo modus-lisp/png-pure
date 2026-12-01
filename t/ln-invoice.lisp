@@ -1,6 +1,6 @@
 ;;;; ln-invoice.lisp — make a signed BOLT11 invoice with cl-payments, decode it back,
 ;;;; check the fields, and write its QR code as a PNG (lispqr + png-pure).
-;;;; Run: sbcl --script png-pure/t/ln-invoice.lisp [OUT.png]
+;;;; Run: $LISP --script png-pure/t/ln-invoice.lisp [OUT.png]
 (load "/Users/vinnyfiano/quicklisp/setup.lisp")
 (ql:quickload :lispqr :silent t)
 (let ((root "/Users/vinnyfiano/workspace/modus-lisp/"))

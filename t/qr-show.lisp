@@ -1,5 +1,5 @@
 ;;;; qr-show.lisp — QR code via LispQR -> greyscale PNG via png-pure.
-;;;; Run: sbcl --script png-pure/t/qr-show.lisp [TEXT] [OUT.png]
+;;;; Run: $LISP --script png-pure/t/qr-show.lisp [TEXT] [OUT.png]
 (load "/Users/vinnyfiano/quicklisp/setup.lisp")
 (ql:quickload :lispqr :silent t)
 (push #p"/Users/vinnyfiano/workspace/modus-lisp/cram/" asdf:*central-registry*)

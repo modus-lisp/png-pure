@@ -1,13 +1,9 @@
-;;;; roundtrip.lisp — encode with png-pure, decode with pigment, compare pixels exactly.
-;;;; Also writes sample files for an independent oracle (python zlib/struct).
-;;;; Run: sbcl --script png-pure/t/roundtrip.lisp   (exit code 0 = all pass)
-(require :asdf)
-(let ((root #p"/Users/vinnyfiano/workspace/modus-lisp/"))
-  (dolist (d '("cram/" "pigment/" "scribe/" "brotli-pure/" "stencil/" "gesso/" "webp-pure/" "reel/" "png-pure/"))
-    (push (merge-pathnames d root) asdf:*central-registry*)))
-(asdf:load-system :cram)
-(asdf:load-system :png-pure)
-(asdf:load-system :pigment)
+;;;; t/roundtrip.lisp — encode with png-pure, decode with pigment, compare pixels exactly.
+;;;; Also writes sample files to t/out-*.png for an independent oracle (python zlib/struct).
+;;;; RUN signals an error if any image fails: test-op ignores what PERFORM returns.
+
+(defpackage #:png-pure.test (:use #:cl) (:export #:run))
+(in-package #:png-pure.test)
 
 (defun pattern (w h ch)
   (let ((v (make-array (* w h ch) :element-type '(unsigned-byte 8)))
@@ -31,9 +27,8 @@
           (3 (dst 0 (src 0)) (dst 1 (src 1)) (dst 2 (src 2)) (dst 3 255))
           (4 (dst 0 (src 0)) (dst 1 (src 1)) (dst 2 (src 2)) (dst 3 (src 3))))))))
 
-(defvar *fails* 0)
-
 (defun check (w h ch)
+  "Round-trip one W x H image with CH channels; true when the pixels match."
   (let* ((px (pattern w h ch))
          (bytes (png-pure:encode-png px w h :channels ch))
          (img (pigment:decode-image-bytes bytes "image/png"))
@@ -42,23 +37,20 @@
                   (= (pigment::img-h img) h)
                   (equalp (coerce (pigment::img-rgba img) '(vector (unsigned-byte 8)))
                           (to-rgba px w h ch)))))
-    (unless ok (incf *fails*))
-    (format t "~&~Dx~D ch=~D bytes=~D pixels-match=~A~%" w h ch (length bytes) ok)))
+    (format t "~&  ~:[FAIL~;ok  ~]  ~Dx~D ch=~D bytes=~D~%" ok w h ch (length bytes))
+    ok))
 
-(check 1 1 3)
-(check 37 23 1)
-(check 64 64 2)
-(check 200 90 3)
-(check 33 17 4)
-(check 1 300 3)
-(check 300 1 4)
-(check 640 360 3)
-
-(dolist (spec '((64 48 3) (1 1 1) (300 200 4)))
-  (destructuring-bind (w h ch) spec
-    (png-pure:write-png-file (pattern w h ch) w h
-      (format nil "/Users/vinnyfiano/workspace/modus-lisp/png-pure/t/out-~Dx~D-c~D.png" w h ch)
-      :channels ch)))
-
-(format t "~&FAILURES: ~D~%" *fails*)
-(sb-ext:exit :code (if (zerop *fails*) 0 1))
+(defun run ()
+  (format t "~&=== png-pure round trip ===~%")
+  (let ((fails (loop for (w h ch) in '((1 1 3) (37 23 1) (64 64 2) (200 90 3)
+                                       (33 17 4) (1 300 3) (300 1 4) (640 360 3))
+                     count (not (check w h ch)))))
+    (dolist (spec '((64 48 3) (1 1 1) (300 200 4)))
+      (destructuring-bind (w h ch) spec
+        (png-pure:write-png-file
+         (pattern w h ch) w h
+         (namestring (asdf:system-relative-pathname
+                      "png-pure" (format nil "t/out-~Dx~D-c~D.png" w h ch)))
+         :channels ch)))
+    (when (plusp fails) (error "png-pure round trip: ~d failures" fails))
+    t))

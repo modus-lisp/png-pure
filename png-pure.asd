@@ -8,4 +8,12 @@ from cram; no FFI, no other dependency.  The decoder lives in pigment."
   :components ((:module "src"
                 :serial t
                 :components ((:file "packages")
-                             (:file "encode")))))
+                             (:file "encode"))))
+  :in-order-to ((test-op (test-op "png-pure/test"))))
+
+;;; The round trip decodes with pigment, an independent decoder in the org.
+(asdf:defsystem :png-pure/test
+  :depends-on (:png-pure :pigment)
+  :components ((:module "t" :components ((:file "roundtrip"))))
+  ;; RUN signals an error on a failure: test-op ignores what PERFORM returns.
+  :perform (test-op (o c) (uiop:symbol-call :png-pure.test :run)))

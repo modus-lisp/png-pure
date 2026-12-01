@@ -27,17 +27,31 @@ Bit depth is always 8. Every scanline uses filter type 0 (None).
 
 ## Tests
 
-```
-sbcl --script png-pure/t/roundtrip.lisp
+```sh
+bin/test
+# png-pure: every test passed
 ```
 
 Encodes 8 images across all four channel counts, including 1x1, 1x300, 300x1 and
 640x360, and decodes each with `pigment:decode-image-bytes`. It passes only if the
-decoded RGBA matches exactly. Exit code 0 means pass.
+decoded RGBA matches exactly; the exit code is 0 only then. The suite is the
+`png-pure/test` system (`t/roundtrip.lisp`), so `(asdf:test-system "png-pure")` runs it
+in an image too. It needs pigment and its siblings (scribe, stencil, webp-pure, gesso,
+brotli-pure, reel) checked out beside this repo.
+
+`bin/test` is a Lisp file that runs on `$LISP` (default `sbcl`): `LISP=modus bin/test`.
 
 The test also writes sample PNGs to `t/out-*.png`. These are generated output and are
 gitignored. An independent check with Python's `zlib` confirmed the chunk CRCs, the
 zlib stream, and the scanline layout on those files.
+
+Two demos in `t/` are run by hand, not by `bin/test`: they need Quicklisp's `lispqr`,
+and `ln-invoice.lisp` needs cl-payments. Both expect the author's workspace paths.
+
+```sh
+$LISP --script t/qr-show.lisp [TEXT] [OUT.png]      # a QR code as a greyscale PNG
+$LISP --script t/ln-invoice.lisp [OUT.png]          # a signed BOLT11 invoice and its QR
+```
 
 ## Status
 
@@ -47,3 +61,7 @@ zlib stream, and the scanline layout on those files.
 | Compression | cram's `zlib-compress` (fixed-Huffman LZ77) |
 | Interlacing, palette (colour type 3), 16-bit | not implemented |
 | Filters other than None | not implemented (output is valid, just not smaller) |
+
+## License
+
+MIT. See `LICENSE`.
