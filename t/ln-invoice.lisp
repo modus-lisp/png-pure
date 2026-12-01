@@ -2,12 +2,12 @@
 ;;;; check the fields, and write its QR code as a PNG (lispqr + png-pure).
 ;;;; Run: $LISP --script png-pure/t/ln-invoice.lisp [OUT.png]
 (load "/Users/vinnyfiano/quicklisp/setup.lisp")
-(ql:quickload :lispqr :silent t)
+(require :lispqr)
 (let ((root "/Users/vinnyfiano/workspace/modus-lisp/"))
   (dolist (d '("cl-payments/" "cl-payments/deps/cl-consensus/" "cl-payments/deps/secp256k1-fast/"
                "cl-payments/deps/cl-transport/" "cl-payments/deps/pagetree/" "cram/" "png-pure/"))
     (push (merge-pathnames d root) asdf:*central-registry*)))
-(ql:quickload :cl-payments :silent t)
+(require :cl-payments)
 (asdf:load-system :png-pure)
 
 (defvar *fails* 0)
